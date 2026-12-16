@@ -93,6 +93,25 @@ body {
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 
+		<script>
+// Lane Wars: GitHub Pages serves the 40 MB engine file very slowly (as low as 1 to 20 KB/s),
+// so load it from raw.githubusercontent.com instead, pinned to the commit that holds it.
+// The engine file never changes between rebuilds. Falls back to the normal path if that fails.
+(function () {
+	const WASM_URL = 'https://raw.githubusercontent.com/LukeRomberg/lane-wars-play/919225f537353667129f1c48529dbdf255c52761/index.wasm';
+	const origFetch = window.fetch.bind(window);
+	window.fetch = function (input, init) {
+		const url = typeof input === 'string' ? input : (input && input.url) || '';
+		if (/(^|\/)index\.wasm(\?|$)/.test(url)) {
+			return origFetch(WASM_URL).then(function (r) {
+				if (!r.ok) { throw new Error('raw ' + r.status); }
+				return new Response(r.body, { status: 200, headers: { 'Content-Type': 'application/wasm' } });
+			}).catch(function () { return origFetch(input, init); });
+		}
+		return origFetch(input, init);
+	};
+})();
+		</script>
 	</head>
 	<body>
 		<canvas id="canvas">
